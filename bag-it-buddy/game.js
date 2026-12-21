@@ -212,76 +212,151 @@ function drawTrashCan() {
 
 function drawDog() {
     const dogY = hillSurfaceY(dogX) - 42 + (dogState === 'walk' ? Math.sin(elapsedSeconds * 11) * 3 : 7);
-    const legSwing = dogState === 'walk' ? Math.sin(elapsedSeconds * 11) * 5 : 0;
+    const gait = dogState === 'walk' ? Math.sin(elapsedSeconds * 11) : 0;
+    const tailWag = dogState === 'walk' ? Math.sin(elapsedSeconds * 9) * 7 : 0;
     context.save();
     context.translate(dogX, dogY);
     context.scale(dogFacing, 1);
 
-    context.fillStyle = 'rgba(38, 67, 47, 0.17)';
+    context.fillStyle = 'rgba(38, 67, 47, 0.2)';
     context.beginPath();
-    context.ellipse(0, 42, 48, 9, 0, 0, Math.PI * 2);
+    context.ellipse(0, 43, 48, 8, 0, 0, Math.PI * 2);
     context.fill();
 
-    context.strokeStyle = '#80513a';
-    context.lineWidth = 6;
+    context.strokeStyle = '#a96743';
+    context.lineWidth = 9;
     context.lineCap = 'round';
+    context.lineJoin = 'round';
     context.beginPath();
-    context.moveTo(-35, 18);
-    context.quadraticCurveTo(-52, 4, -48, -5);
+    context.moveTo(-34, 1);
+    context.quadraticCurveTo(-48, -4 - tailWag * 0.4, -48 + tailWag * 0.25, -17 - tailWag);
+    context.stroke();
+
+    context.strokeStyle = '#80513a';
+    context.lineWidth = 8;
+    context.beginPath();
+    context.moveTo(-22, 14);
+    context.lineTo(-25 - gait * 5, 32);
+    context.lineTo(-18 - gait * 5, 35);
+    context.moveTo(17, 13);
+    context.lineTo(22 + gait * 5, 31);
+    context.lineTo(30 + gait * 5, 34);
     context.stroke();
 
     context.fillStyle = '#c98252';
     context.beginPath();
-    context.ellipse(-3, 5, 39, 23, -0.06, 0, Math.PI * 2);
+    context.moveTo(-38, 8);
+    context.quadraticCurveTo(-39, -13, -20, -20);
+    context.quadraticCurveTo(-2, -28, 17, -17);
+    context.quadraticCurveTo(32, -10, 32, 8);
+    context.quadraticCurveTo(30, 25, 13, 25);
+    context.lineTo(-23, 24);
+    context.quadraticCurveTo(-38, 22, -38, 8);
     context.fill();
-    context.fillStyle = '#f0d0a1';
+
+    context.fillStyle = '#9b603f';
     context.beginPath();
-    context.ellipse(2, 12, 25, 13, 0, 0, Math.PI * 2);
+    context.ellipse(-21, -6, 14, 12, -0.35, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#e8b77c';
+    context.beginPath();
+    context.ellipse(-3, 15, 21, 8, 0.04, 0, Math.PI * 2);
     context.fill();
 
     context.strokeStyle = '#80513a';
-    context.lineWidth = 7;
-    context.lineCap = 'round';
+    context.lineWidth = 8;
     context.beginPath();
     if (dogState === 'squat') {
-        context.moveTo(-20, 17);
-        context.lineTo(-27, 31);
-        context.lineTo(-17, 34);
-        context.moveTo(18, 17);
-        context.lineTo(25, 31);
-        context.lineTo(34, 34);
+        context.moveTo(-21, 16);
+        context.lineTo(-29, 28);
+        context.lineTo(-16, 33);
+        context.moveTo(18, 15);
+        context.lineTo(26, 28);
+        context.lineTo(37, 31);
     } else {
-        context.moveTo(-23, 18);
-        context.lineTo(-25 + legSwing, 35);
-        context.moveTo(16, 18);
-        context.lineTo(16 - legSwing, 35);
+        context.moveTo(-20, 15);
+        context.lineTo(-20 + gait * 6, 32);
+        context.lineTo(-13 + gait * 6, 34);
+        context.moveTo(17, 14);
+        context.lineTo(17 - gait * 6, 31);
+        context.lineTo(25 - gait * 6, 34);
     }
     context.stroke();
 
     context.fillStyle = '#c98252';
     context.beginPath();
-    context.arc(29, -10, 22, 0, Math.PI * 2);
+    context.moveTo(8, -15);
+    context.quadraticCurveTo(11, -34, 29, -35);
+    context.quadraticCurveTo(47, -34, 51, -19);
+    context.quadraticCurveTo(55, -10, 49, -4);
+    context.quadraticCurveTo(37, 3, 21, -5);
+    context.quadraticCurveTo(10, -7, 8, -15);
     context.fill();
+
     context.fillStyle = '#80513a';
     context.beginPath();
-    context.ellipse(24, -23, 8, 16, -0.45, 0, Math.PI * 2);
+    context.ellipse(23, -28, 7, 14, -0.38, 0, Math.PI * 2);
     context.fill();
+
     context.fillStyle = '#f0d0a1';
     context.beginPath();
-    context.ellipse(43, -4, 13, 9, 0.16, 0, Math.PI * 2);
+    context.ellipse(47, -10, 12, 8, -0.08, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#292522';
+    context.beginPath();
+    context.ellipse(57, -13, 5, 3.8, -0.12, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = 'rgba(255, 255, 255, 0.62)';
+    context.beginPath();
+    context.ellipse(58, -14.2, 1.2, 0.7, -0.12, 0, Math.PI * 2);
     context.fill();
     context.fillStyle = '#3e332e';
     context.beginPath();
-    context.arc(36, -13, 2.8, 0, Math.PI * 2);
-    context.arc(54, -5, 3.2, 0, Math.PI * 2);
+    context.arc(38, -22, 3, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#fff4dc';
+    context.beginPath();
+    context.arc(39, -23, 1, 0, Math.PI * 2);
     context.fill();
 
-    context.strokeStyle = '#ad534b';
-    context.lineWidth = 5;
+    context.strokeStyle = '#3e332e';
+    context.lineWidth = 1.8;
     context.beginPath();
-    context.moveTo(10, -26);
-    context.quadraticCurveTo(23, -30, 35, -24);
+    context.moveTo(51, -7);
+    context.quadraticCurveTo(47, -1, 42, -4);
     context.stroke();
+
+    if (dogState === 'walk') {
+        context.fillStyle = '#c76f70';
+        context.beginPath();
+        context.ellipse(50, -1, 3.5, 5, -0.25, 0, Math.PI * 2);
+        context.fill();
+    }
+
+    context.strokeStyle = '#428779';
+    context.lineWidth = 7;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(9, -23);
+    context.quadraticCurveTo(12, -14, 19, -6);
+    context.quadraticCurveTo(23, -2, 25, -1);
+    context.stroke();
+    context.strokeStyle = 'rgba(196, 232, 210, 0.7)';
+    context.lineWidth = 1.4;
+    context.beginPath();
+    context.moveTo(8, -25);
+    context.quadraticCurveTo(11, -15, 18, -7);
+    context.quadraticCurveTo(22, -3, 24, -2);
+    context.stroke();
+    context.fillStyle = '#f0c66c';
+    context.beginPath();
+    context.moveTo(30, -5);
+    context.lineTo(36, -1);
+    context.lineTo(30, 7);
+    context.lineTo(25, -1);
+    context.closePath();
+    context.fill();
     context.restore();
 }
 
