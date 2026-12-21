@@ -13,6 +13,11 @@
         "name": "Stock Photography Portfolio",
         "description": "A collection of stock photography images I've taken over the years.",
         "link": "https://www.shutterstock.com/g/Laylistique"
+    },
+    {
+        "name": "Santa's Sack",
+        "description": "Catch the falling gifts before they hit the snow.",
+        "link": "santas-sack/index.html"
     }
 ]
 
