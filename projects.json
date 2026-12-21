@@ -18,6 +18,11 @@
         "name": "Jolly Parcel Patrol",
         "description": "Catch the falling gifts before they hit the snow.",
         "link": "jolly-parcel-patrol/index.html"
+    },
+    {
+        "name": "The Twinkle Tree",
+        "description": "Watch the tree lights, then repeat their pattern to decorate the tree.",
+        "link": "the-twinkle-tree/index.html"
     }
 ]
 

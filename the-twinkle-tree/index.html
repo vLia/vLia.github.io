@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173b31">
+    <title>The Twinkle Tree</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="game.js"></script>
+</head>
+<body>
+    <main class="game-shell">
+        <header class="game-header">
+            <a class="home-link" href="../index.html" aria-label="Back to Lilla Vass's portfolio">← Portfolio</a>
+            <div class="title-block">
+                <p class="eyebrow">A little holiday memory game</p>
+                <h1>The Twinkle Tree</h1>
+            </div>
+            <div class="stats" aria-live="polite">
+                <div class="stat"><span>Round</span><strong id="round">1</strong></div>
+                <div class="stat"><span>Tries left</span><strong id="tries">3</strong></div>
+            </div>
+        </header>
+
+        <section class="game-layout" aria-label="The Twinkle Tree game">
+            <div class="tree-stage">
+                <div class="tree" aria-label="A decorated Christmas tree">
+                    <div class="tree-topper" aria-hidden="true">★</div>
+                    <div class="tree-tier tree-tier--top" aria-hidden="true"></div>
+                    <div class="tree-tier tree-tier--middle" aria-hidden="true"></div>
+                    <div class="tree-tier tree-tier--bottom" aria-hidden="true"></div>
+                    <div class="garland garland--top" aria-hidden="true"></div>
+                    <div class="garland garland--middle" aria-hidden="true"></div>
+                    <div class="garland garland--bottom" aria-hidden="true"></div>
+                    <div class="tree-trunk" aria-hidden="true"></div>
+                    <div id="bulbs" class="bulbs" aria-label="Tree lights"></div>
+                </div>
+                <div class="snowbank" aria-hidden="true"></div>
+            </div>
+
+            <aside class="game-controls">
+                <p class="round-label">Round <span id="roundLabel">1</span></p>
+                <h2 id="prompt">Watch the lights</h2>
+                <p id="status" class="status" aria-live="polite">Get ready...</p>
+                <div class="progress-track" aria-hidden="true"><div id="progress" class="progress-fill"></div></div>
+                <p class="control-note">Repeat the lights in the same order. Each round adds one more.</p>
+                <button id="startButton" class="start-button" type="button" hidden>Start over</button>
+            </aside>
+        </section>
+
+        <footer class="game-footer">
+            <span>Click or tap each light in order</span>
+            <span>Three tries per round</span>
+        </footer>
+    </main>
+</body>
+</html>
