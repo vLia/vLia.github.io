@@ -35,6 +35,8 @@ let playing = true;
 let isThrowing = false;
 let throwProgress = 0;
 let throwStartX = 0;
+let trashLidOpen = 0;
+let trashLidTimer = 0;
 
 function chooseDogSpot() {
     const margin = Math.min(115, Math.max(70, width * 0.15));
@@ -190,22 +192,46 @@ function drawTrashCan() {
     context.closePath();
     context.fill();
     context.stroke();
-    context.fillStyle = '#365c4b';
-    context.beginPath();
-    context.ellipse(0, -54, 27, 6, 0, 0, Math.PI * 2);
-    context.fill();
+
+    if (trashLidOpen > 0.01) {
+        context.fillStyle = '#274438';
+        context.beginPath();
+        context.ellipse(0, -54, 24, 4, 0, 0, Math.PI * 2);
+        context.fill();
+    }
+
+    context.save();
+    context.translate(-30, -63);
+    context.rotate(-trashLidOpen * 1.05);
     context.fillStyle = '#6e9a80';
-    context.fillRect(-30, -63, 60, 7);
-    context.fillRect(-8, -69, 16, 5);
-    context.strokeStyle = 'rgba(237, 244, 215, 0.8)';
+    context.fillRect(0, 0, 60, 9);
+    context.fillRect(22, -6, 16, 6);
+    context.strokeStyle = '#365c4b';
     context.lineWidth = 2;
+    context.strokeRect(0, 0, 60, 9);
+    context.strokeRect(22, -6, 16, 6);
+    context.restore();
+    context.strokeStyle = 'rgba(39, 72, 54, 0.58)';
+    context.lineWidth = 3;
+    context.lineCap = 'round';
     context.beginPath();
-    context.moveTo(-12, -43);
-    context.lineTo(-14, -10);
-    context.moveTo(0, -55);
-    context.lineTo(0, -8);
-    context.moveTo(12, -43);
-    context.lineTo(14, -10);
+    context.moveTo(-13, -48);
+    context.quadraticCurveTo(-12, -27, -10, -9);
+    context.moveTo(0, -52);
+    context.quadraticCurveTo(-1, -28, 0, -8);
+    context.moveTo(13, -48);
+    context.quadraticCurveTo(12, -27, 10, -9);
+    context.stroke();
+
+    context.strokeStyle = 'rgba(185, 218, 191, 0.52)';
+    context.lineWidth = 1.4;
+    context.beginPath();
+    context.moveTo(-10, -46);
+    context.quadraticCurveTo(-9, -27, -7, -11);
+    context.moveTo(3, -50);
+    context.quadraticCurveTo(2, -28, 3, -10);
+    context.moveTo(16, -46);
+    context.quadraticCurveTo(15, -27, 13, -11);
     context.stroke();
     context.restore();
 }
@@ -417,10 +443,8 @@ function drawBag() {
     context.beginPath();
     context.moveTo(-bagWidth * 0.44, -33);
     context.lineTo(-bagWidth * 0.37, -5);
-    context.quadraticCurveTo(-bagWidth * 0.31, 5, -bagWidth * 0.12, 4);
-    context.lineTo(0, 1);
-    context.lineTo(bagWidth * 0.12, 4);
-    context.quadraticCurveTo(bagWidth * 0.31, 5, bagWidth * 0.37, -5);
+    context.quadraticCurveTo(-bagWidth * 0.32, 8, 0, 8);
+    context.quadraticCurveTo(bagWidth * 0.32, 8, bagWidth * 0.37, -5);
     context.lineTo(bagWidth * 0.44, -33);
     context.quadraticCurveTo(bagWidth * 0.46, -39, bagWidth * 0.34, -36);
     context.lineTo(bagWidth * 0.16, -32);
@@ -527,11 +551,13 @@ function tossBag() {
     isThrowing = true;
     throwProgress = 0;
     throwStartX = bagX;
+    trashLidTimer = Math.max(trashLidTimer, TOSS_DURATION + 0.3);
     updateBagStatus();
 }
 
 function update(delta) {
     elapsedSeconds += delta;
+    trashLidTimer = Math.max(0, trashLidTimer - delta);
     for (let index = particles.length - 1; index >= 0; index--) {
         const particle = particles[index];
         particle.life -= delta;
@@ -567,7 +593,7 @@ function update(delta) {
             dogState = 'squat';
             squatTimer = 1.5 + Math.random() * 0.8;
             poopTimer = 0.2;
-            poopsToDrop = 2 + Math.floor(Math.random() * 3);
+            poopsToDrop = Math.min(2 + Math.floor(Math.random() * 3), BAG_CAPACITY - bagCount);
         } else {
             dogFacing = Math.sign(distance);
             dogX += dogFacing * Math.min(Math.abs(distance), (105 + Math.min(score * 1.2, 55)) * delta);
@@ -587,15 +613,28 @@ function update(delta) {
     }
 
     const bag = { y: height - 81, width: Math.max(52, Math.min(72, width * 0.082)) };
+    const trashCanX = width - 48;
+    const trashCanTop = height - 59;
     for (let index = poops.length - 1; index >= 0; index--) {
         const poop = poops[index];
         poop.y += poop.speed * delta;
+        const overTrashCan = Math.abs(poop.x - trashCanX) < 23;
+        if (overTrashCan && poop.y < trashCanTop && poop.y + poop.size >= trashCanTop - 42) {
+            trashLidTimer = 0.5;
+        }
+        const fellInTrash = overTrashCan
+            && poop.y + poop.size * 0.4 >= trashCanTop
+            && poop.y < height;
         const caught = bagCount < BAG_CAPACITY && !isThrowing
             && poop.y + poop.size * 0.4 >= bag.y - 2
             && poop.y - poop.size * 0.4 <= bag.y + 8
             && Math.abs(poop.x - bagX) < (bag.width + poop.size) / 2;
 
-        if (caught) {
+        if (fellInTrash) {
+            poops.splice(index, 1);
+            trashLidTimer = 0.55;
+            burstParticles(poop.x, trashCanTop, ['#8bb892', '#d8cc8d', '#6e9a80']);
+        } else if (caught) {
             poops.splice(index, 1);
             burstParticles(poop.x, bag.y, ['#f4d276', '#fff4cf', '#75a87d', '#dd8d68']);
             score += 1;
@@ -613,6 +652,8 @@ function update(delta) {
             }
         }
     }
+    const lidTarget = trashLidTimer > 0 ? 1 : 0;
+    trashLidOpen += (lidTarget - trashLidOpen) * Math.min(1, delta * 12);
 }
 
 function frame(time) {
