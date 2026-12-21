@@ -1,16 +1,21 @@
 const canvas = document.getElementById('gameCanvas');
 const context = canvas.getContext('2d');
 const scoreElement = document.getElementById('score');
+const bagCountElement = document.getElementById('bagCount');
 const missesElement = document.getElementById('misses');
 const messageElement = document.getElementById('gameMessage');
 const messageTitle = document.getElementById('messageTitle');
 const messageText = document.getElementById('messageText');
 const restartButton = document.getElementById('restartButton');
+const bagPrompt = document.getElementById('bagPrompt');
+const tieBagButton = document.getElementById('tieBagButton');
 
 const poops = [];
 const particles = [];
 const heldKeys = new Set();
 const BAG_SPEED = 540;
+const BAG_CAPACITY = 10;
+const TOSS_DURATION = 0.8;
 let width = 0;
 let height = 0;
 let bagX = 0;
@@ -22,10 +27,14 @@ let squatTimer = 0;
 let poopTimer = 0;
 let poopsToDrop = 0;
 let score = 0;
+let bagCount = 0;
 let misses = 0;
 let elapsedSeconds = 0;
 let previousTime = 0;
 let playing = true;
+let isThrowing = false;
+let throwProgress = 0;
+let throwStartX = 0;
 
 function chooseDogSpot() {
     const margin = Math.min(115, Math.max(70, width * 0.15));
@@ -151,6 +160,46 @@ function drawBackground() {
         context.arc(flowerX, flowerY, 1.5, 0, Math.PI * 2);
         context.fill();
     }
+}
+
+function drawTrashCan() {
+    const trashX = width - 48;
+    const trashY = height - 5;
+    context.save();
+    context.translate(trashX, trashY);
+    context.fillStyle = 'rgba(36, 74, 54, 0.2)';
+    context.beginPath();
+    context.ellipse(0, 3, 32, 7, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#54816b';
+    context.strokeStyle = '#365c4b';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(-25, -54);
+    context.lineTo(25, -54);
+    context.lineTo(20, 0);
+    context.quadraticCurveTo(0, 7, -20, 0);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.fillStyle = '#365c4b';
+    context.beginPath();
+    context.ellipse(0, -54, 27, 6, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#6e9a80';
+    context.fillRect(-30, -63, 60, 7);
+    context.fillRect(-8, -69, 16, 5);
+    context.strokeStyle = 'rgba(237, 244, 215, 0.8)';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(-12, -43);
+    context.lineTo(-14, -10);
+    context.moveTo(0, -55);
+    context.lineTo(0, -8);
+    context.moveTo(12, -43);
+    context.lineTo(14, -10);
+    context.stroke();
+    context.restore();
 }
 
 function drawDog() {
@@ -289,6 +338,34 @@ function drawBag() {
     return { y: bagY - 31, width: bagWidth * 0.78 };
 }
 
+function drawTossedBag() {
+    const progress = Math.min(throwProgress, 1);
+    const trashX = width - 48;
+    const x = throwStartX + (trashX - throwStartX) * progress;
+    const startY = height - 50;
+    const endY = height - 57;
+    const y = startY + (endY - startY) * progress - Math.sin(progress * Math.PI) * height * 0.18;
+    context.save();
+    context.translate(x, y);
+    context.rotate(progress * Math.PI * 2);
+    context.fillStyle = '#f5f0d9';
+    context.strokeStyle = '#54816b';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(-14, -11);
+    context.quadraticCurveTo(0, -17, 14, -11);
+    context.lineTo(11, 11);
+    context.quadraticCurveTo(0, 16, -11, 11);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.fillStyle = '#bd624a';
+    context.beginPath();
+    context.arc(0, -13, 3, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+}
+
 function drawParticles() {
     for (const particle of particles) {
         context.save();
@@ -304,10 +381,25 @@ function drawParticles() {
 function draw() {
     if (!width || !height) return;
     drawBackground();
+    drawTrashCan();
     drawDog();
     for (const poop of poops) drawPoop(poop);
-    drawBag();
+    if (isThrowing) drawTossedBag();
+    else drawBag();
     drawParticles();
+}
+
+function updateBagStatus() {
+    bagCountElement.textContent = bagCount;
+    bagPrompt.hidden = bagCount < BAG_CAPACITY || isThrowing;
+}
+
+function tossBag() {
+    if (!playing || isThrowing || bagCount < BAG_CAPACITY) return;
+    isThrowing = true;
+    throwProgress = 0;
+    throwStartX = bagX;
+    updateBagStatus();
 }
 
 function update(delta) {
@@ -324,9 +416,20 @@ function update(delta) {
         particle.vy += 120 * delta;
     }
 
-    if (heldKeys.has('ArrowLeft') || heldKeys.has('a')) bagX -= BAG_SPEED * delta;
-    if (heldKeys.has('ArrowRight') || heldKeys.has('d')) bagX += BAG_SPEED * delta;
-    bagX = Math.max(48, Math.min(width - 48, bagX));
+    if (!isThrowing) {
+        if (heldKeys.has('ArrowLeft') || heldKeys.has('a')) bagX -= BAG_SPEED * delta;
+        if (heldKeys.has('ArrowRight') || heldKeys.has('d')) bagX += BAG_SPEED * delta;
+        bagX = Math.max(48, Math.min(width - 48, bagX));
+    }
+
+    if (isThrowing) {
+        throwProgress += delta / TOSS_DURATION;
+        if (throwProgress >= 1) {
+            isThrowing = false;
+            bagCount = 0;
+            updateBagStatus();
+        }
+    }
 
     if (dogState === 'walk') {
         const distance = dogTargetX - dogX;
@@ -359,7 +462,8 @@ function update(delta) {
     for (let index = poops.length - 1; index >= 0; index--) {
         const poop = poops[index];
         poop.y += poop.speed * delta;
-        const caught = poop.y + poop.size * 0.4 >= bag.y - 2
+        const caught = bagCount < BAG_CAPACITY && !isThrowing
+            && poop.y + poop.size * 0.4 >= bag.y - 2
             && poop.y - poop.size * 0.4 <= bag.y + 8
             && Math.abs(poop.x - bagX) < (bag.width + poop.size) / 2;
 
@@ -367,7 +471,9 @@ function update(delta) {
             poops.splice(index, 1);
             burstParticles(poop.x, bag.y, ['#f4d276', '#fff4cf', '#75a87d', '#dd8d68']);
             score += 1;
+            bagCount += 1;
             scoreElement.textContent = score;
+            updateBagStatus();
         } else if (poop.y - poop.size > height) {
             poops.splice(index, 1);
             misses += 1;
@@ -400,6 +506,7 @@ function restartGame() {
     poops.length = 0;
     particles.length = 0;
     score = 0;
+    bagCount = 0;
     misses = 0;
     elapsedSeconds = 0;
     bagX = width / 2;
@@ -409,8 +516,12 @@ function restartGame() {
     dogTargetX = 0;
     chooseDogSpot();
     scoreElement.textContent = '0';
+    bagCountElement.textContent = '0';
     missesElement.textContent = '0';
+    isThrowing = false;
+    throwProgress = 0;
     messageElement.hidden = true;
+    updateBagStatus();
     playing = true;
     previousTime = performance.now();
     canvas.focus({ preventScroll: true });
@@ -424,6 +535,11 @@ function moveBagToPointer(event) {
 
 window.addEventListener('keydown', (event) => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (event.code === 'Space') {
+        event.preventDefault();
+        tossBag();
+        return;
+    }
     if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) {
         event.preventDefault();
         heldKeys.add(key);
@@ -439,6 +555,7 @@ window.addEventListener('blur', () => heldKeys.clear());
 canvas.addEventListener('pointermove', moveBagToPointer);
 canvas.addEventListener('pointerdown', moveBagToPointer);
 restartButton.addEventListener('click', restartGame);
+tieBagButton.addEventListener('click', tossBag);
 window.addEventListener('resize', resizeCanvas);
 
 resizeCanvas();

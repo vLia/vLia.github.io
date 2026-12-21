@@ -17,7 +17,7 @@
                 <h1>Bag It, Buddy!</h1>
             </div>
             <div class="stats" aria-live="polite">
-                <div class="stat"><span>Bagged</span><strong id="score">0</strong></div>
+                <div class="stat"><span>Bagged</span><strong id="score">0</strong><small class="bag-capacity">Bag <span id="bagCount">0</span> / 10</small></div>
                 <div class="stat"><span>Missed</span><strong><span id="misses">0</span><i> / 5</i></strong></div>
             </div>
         </header>
@@ -26,6 +26,10 @@
             <canvas id="gameCanvas" width="960" height="600" tabindex="0" aria-label="Catch the falling poop with your bag. Move with your mouse, touch, or the arrow keys.">
                 Your browser does not support canvas games.
             </canvas>
+            <div id="bagPrompt" class="bag-prompt" aria-live="polite" hidden>
+                <span>Bag full!</span>
+                <button id="tieBagButton" type="button">Tie &amp; toss</button>
+            </div>
             <div id="gameMessage" class="game-message" hidden>
                 <p class="message-kicker">Walkies are over</p>
                 <h2 id="messageTitle">Good work!</h2>
@@ -37,6 +41,7 @@
         <footer class="game-footer">
             <span>Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></span>
             <span>Mouse and touch work too</span>
+            <span>Full bag: <kbd>Space</kbd> or tap Tie &amp; toss</span>
         </footer>
     </main>
 </body>

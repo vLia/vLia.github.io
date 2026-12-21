@@ -110,6 +110,18 @@ h1 {
     display: inline;
 }
 
+.bag-capacity {
+    display: block;
+    margin-top: 3px;
+    color: #587466;
+    font-size: 0.62rem;
+    font-weight: 600;
+}
+
+.bag-capacity span {
+    display: inline;
+}
+
 .stat i {
     color: #587466;
     font-size: 0.82rem;
@@ -131,6 +143,45 @@ canvas {
     aspect-ratio: 8 / 5;
     touch-action: none;
     cursor: crosshair;
+}
+
+.bag-prompt {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 8px 14px;
+    border: 1px solid rgba(47, 91, 69, 0.28);
+    background: rgba(255, 255, 255, 0.94);
+    color: #304a3d;
+    font-size: 0.85rem;
+    font-weight: 700;
+    transform: translateX(-50%);
+    box-shadow: 0 4px 14px rgba(37, 76, 57, 0.16);
+}
+
+.bag-prompt[hidden] {
+    display: none;
+}
+
+.bag-prompt button {
+    border: 0;
+    padding: 8px 11px;
+    background: #bd624a;
+    color: #fff8e9;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bag-prompt button:hover {
+    background: #a94e3d;
+}
+
+.bag-prompt button:focus-visible {
+    outline: 3px solid #e5a84e;
+    outline-offset: 3px;
 }
 
 .game-message {
