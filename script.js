@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    fetch("projects.json")
+    fetch("projects.json", { cache: "no-cache" })
         .then(response => response.json())
         .then(data => {
             const projectList = document.getElementById("project-list");

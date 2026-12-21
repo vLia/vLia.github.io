@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lilla - Portfolio</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <script defer src="script.js"></script>
+    <script defer src="script.js?v=2"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -18,9 +18,16 @@
                 <li><a href="#projects">Projects</a></li>
                 <li><a href="#contact">Contact</a></li>
                 <li><a href="https://coding-with-lilla.blogspot.com/" target="_blank">Blog</a></li>
-                <li><a href="longcatmaze/index.html">LongCatMaze</a></li>
-                <li><a href="fido2048/index.html">Fido 2048</a></li>
-                <li><a href="santas-sack/index.html">Santa's Sack</a></li>
+                <li class="games-menu">
+                    <details>
+                        <summary>Games</summary>
+                        <div class="games-dropdown">
+                            <a href="longcatmaze/index.html">LongCatMaze</a>
+                            <a href="fido2048/index.html">Fido 2048</a>
+                            <a href="jolly-parcel-patrol/index.html">Jolly Parcel Patrol</a>
+                        </div>
+                    </details>
+                </li>
             </ul>
         </nav>
     </header>
