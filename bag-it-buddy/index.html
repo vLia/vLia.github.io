@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c9eee1">
+    <title>Bag It, Buddy!</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="game.js"></script>
+</head>
+<body>
+    <main class="game-shell">
+        <header class="game-header">
+            <a class="home-link" href="../index.html" aria-label="Back to Lilla Vass's portfolio">← Portfolio</a>
+            <div class="title-block">
+                <p class="eyebrow">Park cleanup duty</p>
+                <h1>Bag It, Buddy!</h1>
+            </div>
+            <div class="stats" aria-live="polite">
+                <div class="stat"><span>Bagged</span><strong id="score">0</strong></div>
+                <div class="stat"><span>Missed</span><strong><span id="misses">0</span><i> / 5</i></strong></div>
+            </div>
+        </header>
+
+        <section class="play-area" aria-label="Bag It, Buddy! game">
+            <canvas id="gameCanvas" width="960" height="600" tabindex="0" aria-label="Catch the falling poop with your bag. Move with your mouse, touch, or the arrow keys.">
+                Your browser does not support canvas games.
+            </canvas>
+            <div id="gameMessage" class="game-message" hidden>
+                <p class="message-kicker">Walkies are over</p>
+                <h2 id="messageTitle">Good work!</h2>
+                <p id="messageText">You bagged 0 poops.</p>
+                <button id="restartButton" type="button">Play again</button>
+            </div>
+        </section>
+
+        <footer class="game-footer">
+            <span>Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></span>
+            <span>Mouse and touch work too</span>
+        </footer>
+    </main>
+</body>
+</html>

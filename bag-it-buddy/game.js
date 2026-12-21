@@ -1,0 +1,445 @@
+const canvas = document.getElementById('gameCanvas');
+const context = canvas.getContext('2d');
+const scoreElement = document.getElementById('score');
+const missesElement = document.getElementById('misses');
+const messageElement = document.getElementById('gameMessage');
+const messageTitle = document.getElementById('messageTitle');
+const messageText = document.getElementById('messageText');
+const restartButton = document.getElementById('restartButton');
+
+const poops = [];
+const particles = [];
+const heldKeys = new Set();
+const BAG_SPEED = 540;
+let width = 0;
+let height = 0;
+let bagX = 0;
+let dogX = 0;
+let dogTargetX = 0;
+let dogFacing = 1;
+let dogState = 'walk';
+let squatTimer = 0;
+let poopTimer = 0;
+let poopsToDrop = 0;
+let score = 0;
+let misses = 0;
+let elapsedSeconds = 0;
+let previousTime = 0;
+let playing = true;
+
+function chooseDogSpot() {
+    const margin = Math.min(115, Math.max(70, width * 0.15));
+    const side = Math.random() < 0.5 ? -1 : 1;
+    dogTargetX = Math.max(margin, Math.min(width - margin, dogX + side * (width * (0.28 + Math.random() * 0.42))));
+}
+
+function resizeCanvas() {
+    const bounds = canvas.getBoundingClientRect();
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    width = bounds.width;
+    height = bounds.height;
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    dogX = dogX || width * 0.2;
+    dogX = Math.max(70, Math.min(width - 70, dogX));
+    if (dogTargetX) {
+        const margin = Math.min(115, Math.max(70, width * 0.15));
+        dogTargetX = Math.max(margin, Math.min(width - margin, dogTargetX));
+    }
+    if (!dogTargetX) chooseDogSpot();
+    bagX = Math.max(48, Math.min(width - 48, bagX || width / 2));
+    draw();
+}
+
+function makePoop() {
+    const dogY = height * 0.3;
+    const size = Math.max(10, Math.min(16, width * 0.018));
+    poops.push({
+        x: dogX - dogFacing * 32,
+        y: dogY + 23,
+        size,
+        speed: 170 + Math.random() * 50 + Math.min(score * 2, 100),
+        rotation: (Math.random() - 0.5) * 0.45
+    });
+}
+
+function burstParticles(x, y, colors) {
+    for (let index = 0; index < 12; index++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 35 + Math.random() * 105;
+        const lifetime = 0.35 + Math.random() * 0.35;
+        particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 28,
+            life: lifetime,
+            lifetime,
+            size: 2 + Math.random() * 3,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+}
+
+function drawCloud(x, y, scale) {
+    context.save();
+    context.translate(x, y);
+    context.scale(scale, scale);
+    context.fillStyle = 'rgba(255, 255, 255, 0.64)';
+    context.beginPath();
+    context.arc(0, 8, 24, 0, Math.PI * 2);
+    context.arc(25, 0, 31, 0, Math.PI * 2);
+    context.arc(57, 9, 22, 0, Math.PI * 2);
+    context.rect(-1, 8, 59, 22);
+    context.fill();
+    context.restore();
+}
+
+function drawBackground() {
+    const sky = context.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#9edbc8');
+    sky.addColorStop(0.65, '#d7efcf');
+    sky.addColorStop(1, '#96c987');
+    context.fillStyle = sky;
+    context.fillRect(0, 0, width, height);
+
+    context.fillStyle = 'rgba(255, 231, 153, 0.72)';
+    context.beginPath();
+    context.arc(width * 0.8, height * 0.16, Math.max(25, height * 0.065), 0, Math.PI * 2);
+    context.fill();
+    drawCloud(width * 0.19, height * 0.18, 0.78);
+    drawCloud(width * 0.53, height * 0.12, 0.54);
+
+    context.fillStyle = '#72b887';
+    context.beginPath();
+    context.moveTo(0, height * 0.56);
+    context.quadraticCurveTo(width * 0.26, height * 0.43, width * 0.51, height * 0.57);
+    context.quadraticCurveTo(width * 0.77, height * 0.68, width, height * 0.51);
+    context.lineTo(width, height);
+    context.lineTo(0, height);
+    context.fill();
+
+    context.fillStyle = '#579b70';
+    context.beginPath();
+    context.moveTo(0, height * 0.72);
+    context.quadraticCurveTo(width * 0.25, height * 0.6, width * 0.48, height * 0.72);
+    context.quadraticCurveTo(width * 0.75, height * 0.83, width, height * 0.67);
+    context.lineTo(width, height);
+    context.lineTo(0, height);
+    context.fill();
+
+    const pathY = height * 0.77;
+    context.fillStyle = '#e8d7a8';
+    context.beginPath();
+    context.moveTo(0, pathY + 22);
+    context.quadraticCurveTo(width * 0.45, pathY - 28, width, pathY + 14);
+    context.lineTo(width, height * 0.93);
+    context.quadraticCurveTo(width * 0.42, height * 0.88, 0, height * 0.97);
+    context.closePath();
+    context.fill();
+
+    for (let index = 0; index < 9; index++) {
+        const flowerX = (index + 0.5) * width / 9;
+        const flowerY = height * (0.65 + (index % 2) * 0.1);
+        context.fillStyle = index % 2 ? '#f6df82' : '#f5f2e7';
+        context.beginPath();
+        context.arc(flowerX, flowerY, 4, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#d78b51';
+        context.beginPath();
+        context.arc(flowerX, flowerY, 1.5, 0, Math.PI * 2);
+        context.fill();
+    }
+}
+
+function drawDog() {
+    const dogY = height * 0.3 + (dogState === 'walk' ? Math.sin(elapsedSeconds * 11) * 3 : 7);
+    const legSwing = dogState === 'walk' ? Math.sin(elapsedSeconds * 11) * 5 : 0;
+    context.save();
+    context.translate(dogX, dogY);
+    context.scale(dogFacing, 1);
+
+    context.fillStyle = 'rgba(38, 67, 47, 0.17)';
+    context.beginPath();
+    context.ellipse(0, 42, 48, 9, 0, 0, Math.PI * 2);
+    context.fill();
+
+    context.strokeStyle = '#80513a';
+    context.lineWidth = 6;
+    context.lineCap = 'round';
+    context.beginPath();
+    context.moveTo(-35, 18);
+    context.quadraticCurveTo(-52, 4, -48, -5);
+    context.stroke();
+
+    context.fillStyle = '#c98252';
+    context.beginPath();
+    context.ellipse(-3, 5, 39, 23, -0.06, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#f0d0a1';
+    context.beginPath();
+    context.ellipse(2, 12, 25, 13, 0, 0, Math.PI * 2);
+    context.fill();
+
+    context.strokeStyle = '#80513a';
+    context.lineWidth = 7;
+    context.lineCap = 'round';
+    context.beginPath();
+    if (dogState === 'squat') {
+        context.moveTo(-20, 17);
+        context.lineTo(-27, 31);
+        context.lineTo(-17, 34);
+        context.moveTo(18, 17);
+        context.lineTo(25, 31);
+        context.lineTo(34, 34);
+    } else {
+        context.moveTo(-23, 18);
+        context.lineTo(-25 + legSwing, 35);
+        context.moveTo(16, 18);
+        context.lineTo(16 - legSwing, 35);
+    }
+    context.stroke();
+
+    context.fillStyle = '#c98252';
+    context.beginPath();
+    context.arc(29, -10, 22, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#80513a';
+    context.beginPath();
+    context.ellipse(24, -23, 8, 16, -0.45, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#f0d0a1';
+    context.beginPath();
+    context.ellipse(43, -4, 13, 9, 0.16, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#3e332e';
+    context.beginPath();
+    context.arc(36, -13, 2.8, 0, Math.PI * 2);
+    context.arc(54, -5, 3.2, 0, Math.PI * 2);
+    context.fill();
+
+    context.strokeStyle = '#ad534b';
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(10, -26);
+    context.quadraticCurveTo(23, -30, 35, -24);
+    context.stroke();
+    context.restore();
+}
+
+function drawPoop(poop) {
+    context.save();
+    context.translate(poop.x, poop.y);
+    context.rotate(poop.rotation);
+    context.fillStyle = 'rgba(66, 45, 30, 0.18)';
+    context.beginPath();
+    context.ellipse(2, 4, poop.size * 0.75, poop.size * 0.47, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#805137';
+    context.beginPath();
+    context.moveTo(-poop.size * 0.72, poop.size * 0.38);
+    context.quadraticCurveTo(-poop.size * 0.92, -poop.size * 0.18, -poop.size * 0.46, -poop.size * 0.28);
+    context.quadraticCurveTo(-poop.size * 0.42, -poop.size * 0.82, 0, -poop.size * 0.61);
+    context.quadraticCurveTo(poop.size * 0.18, -poop.size * 0.95, poop.size * 0.4, -poop.size * 0.52);
+    context.quadraticCurveTo(poop.size * 0.9, -poop.size * 0.14, poop.size * 0.68, poop.size * 0.38);
+    context.closePath();
+    context.fill();
+    context.fillStyle = '#d6a36e';
+    context.beginPath();
+    context.arc(-poop.size * 0.17, -poop.size * 0.28, Math.max(1.3, poop.size * 0.09), 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+}
+
+function drawBag() {
+    const bagY = height - 50;
+    const bagWidth = Math.max(68, Math.min(92, width * 0.105));
+    context.save();
+    context.translate(bagX, bagY);
+    context.fillStyle = 'rgba(36, 74, 54, 0.2)';
+    context.beginPath();
+    context.ellipse(0, 10, bagWidth * 0.46, 7, 0, 0, Math.PI * 2);
+    context.fill();
+
+    context.fillStyle = '#f5f0d9';
+    context.strokeStyle = '#54816b';
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(-bagWidth * 0.48, -33);
+    context.quadraticCurveTo(-bagWidth * 0.53, -42, -bagWidth * 0.35, -39);
+    context.quadraticCurveTo(0, -35, bagWidth * 0.35, -39);
+    context.quadraticCurveTo(bagWidth * 0.53, -42, bagWidth * 0.48, -33);
+    context.lineTo(bagWidth * 0.36, 0);
+    context.quadraticCurveTo(0, 7, -bagWidth * 0.36, 0);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.fillStyle = '#668b73';
+    context.beginPath();
+    context.ellipse(0, -34, bagWidth * 0.4, 5, 0, Math.PI, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = '#54816b';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(-bagWidth * 0.23, -5);
+    context.quadraticCurveTo(0, -12, bagWidth * 0.22, -4);
+    context.stroke();
+    context.restore();
+    return { y: bagY - 31, width: bagWidth * 0.78 };
+}
+
+function drawParticles() {
+    for (const particle of particles) {
+        context.save();
+        context.globalAlpha = Math.max(0, particle.life / particle.lifetime);
+        context.fillStyle = particle.color;
+        context.beginPath();
+        context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+    }
+}
+
+function draw() {
+    if (!width || !height) return;
+    drawBackground();
+    drawDog();
+    for (const poop of poops) drawPoop(poop);
+    drawBag();
+    drawParticles();
+}
+
+function update(delta) {
+    elapsedSeconds += delta;
+    for (let index = particles.length - 1; index >= 0; index--) {
+        const particle = particles[index];
+        particle.life -= delta;
+        if (particle.life <= 0) {
+            particles.splice(index, 1);
+            continue;
+        }
+        particle.x += particle.vx * delta;
+        particle.y += particle.vy * delta;
+        particle.vy += 120 * delta;
+    }
+
+    if (heldKeys.has('ArrowLeft') || heldKeys.has('a')) bagX -= BAG_SPEED * delta;
+    if (heldKeys.has('ArrowRight') || heldKeys.has('d')) bagX += BAG_SPEED * delta;
+    bagX = Math.max(48, Math.min(width - 48, bagX));
+
+    if (dogState === 'walk') {
+        const distance = dogTargetX - dogX;
+        if (Math.abs(distance) < 3) {
+            dogX = dogTargetX;
+            dogFacing = Math.random() < 0.5 ? -1 : 1;
+            dogState = 'squat';
+            squatTimer = 1.5 + Math.random() * 0.8;
+            poopTimer = 0.2;
+            poopsToDrop = 2 + Math.floor(Math.random() * 3);
+        } else {
+            dogFacing = Math.sign(distance);
+            dogX += dogFacing * Math.min(Math.abs(distance), (105 + Math.min(score * 1.2, 55)) * delta);
+        }
+    } else {
+        squatTimer -= delta;
+        poopTimer -= delta;
+        if (poopsToDrop > 0 && poopTimer <= 0) {
+            makePoop();
+            poopsToDrop -= 1;
+            poopTimer = 0.32;
+        }
+        if (squatTimer <= 0) {
+            dogState = 'walk';
+            chooseDogSpot();
+        }
+    }
+
+    const bag = { y: height - 81, width: Math.max(52, Math.min(72, width * 0.082)) };
+    for (let index = poops.length - 1; index >= 0; index--) {
+        const poop = poops[index];
+        poop.y += poop.speed * delta;
+        const caught = poop.y + poop.size * 0.4 >= bag.y - 2
+            && poop.y - poop.size * 0.4 <= bag.y + 8
+            && Math.abs(poop.x - bagX) < (bag.width + poop.size) / 2;
+
+        if (caught) {
+            poops.splice(index, 1);
+            burstParticles(poop.x, bag.y, ['#f4d276', '#fff4cf', '#75a87d', '#dd8d68']);
+            score += 1;
+            scoreElement.textContent = score;
+        } else if (poop.y - poop.size > height) {
+            poops.splice(index, 1);
+            misses += 1;
+            missesElement.textContent = misses;
+            if (misses >= 5) {
+                endGame();
+                break;
+            }
+        }
+    }
+}
+
+function frame(time) {
+    const delta = Math.min((time - previousTime) / 1000 || 0, 0.04);
+    previousTime = time;
+    if (playing) update(delta);
+    draw();
+    requestAnimationFrame(frame);
+}
+
+function endGame() {
+    playing = false;
+    messageTitle.textContent = score > 0 ? 'Good work, human!' : 'Rough walkies!';
+    messageText.textContent = `You bagged ${score} ${score === 1 ? 'poop' : 'poops'}.`;
+    messageElement.hidden = false;
+    restartButton.focus();
+}
+
+function restartGame() {
+    poops.length = 0;
+    particles.length = 0;
+    score = 0;
+    misses = 0;
+    elapsedSeconds = 0;
+    bagX = width / 2;
+    dogX = width * 0.2;
+    dogFacing = 1;
+    dogState = 'walk';
+    dogTargetX = 0;
+    chooseDogSpot();
+    scoreElement.textContent = '0';
+    missesElement.textContent = '0';
+    messageElement.hidden = true;
+    playing = true;
+    previousTime = performance.now();
+    canvas.focus({ preventScroll: true });
+}
+
+function moveBagToPointer(event) {
+    const bounds = canvas.getBoundingClientRect();
+    bagX = (event.clientX - bounds.left) * (width / bounds.width);
+    bagX = Math.max(48, Math.min(width - 48, bagX));
+}
+
+window.addEventListener('keydown', (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) {
+        event.preventDefault();
+        heldKeys.add(key);
+    }
+});
+
+window.addEventListener('keyup', (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    heldKeys.delete(key);
+});
+
+window.addEventListener('blur', () => heldKeys.clear());
+canvas.addEventListener('pointermove', moveBagToPointer);
+canvas.addEventListener('pointerdown', moveBagToPointer);
+restartButton.addEventListener('click', restartGame);
+window.addEventListener('resize', resizeCanvas);
+
+resizeCanvas();
+requestAnimationFrame(frame);

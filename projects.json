@@ -20,6 +20,11 @@
         "link": "jolly-parcel-patrol/index.html"
     },
     {
+        "name": "Bag It, Buddy!",
+        "description": "Keep up with a wandering pup and catch the falling poop.",
+        "link": "bag-it-buddy/index.html"
+    },
+    {
         "name": "The Twinkle Tree",
         "description": "Watch the tree lights, then repeat their pattern to decorate the tree.",
         "link": "the-twinkle-tree/index.html"
