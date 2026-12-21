@@ -62,6 +62,7 @@ function resizeCanvas() {
 }
 
 function makePoop() {
+    if (bagCount >= BAG_CAPACITY || isThrowing) return;
     const dogY = height * 0.3;
     const size = Math.max(10, Math.min(16, width * 0.018));
     poops.push({
@@ -105,6 +106,11 @@ function drawCloud(x, y, scale) {
     context.restore();
 }
 
+function hillSurfaceY(x) {
+    const progress = x / width;
+    return height * (0.37 + Math.sin(progress * Math.PI * 2 + 0.4) * 0.06 + Math.sin(progress * Math.PI * 4) * 0.025);
+}
+
 function drawBackground() {
     const sky = context.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0, '#9edbc8');
@@ -122,18 +128,20 @@ function drawBackground() {
 
     context.fillStyle = '#72b887';
     context.beginPath();
-    context.moveTo(0, height * 0.56);
-    context.quadraticCurveTo(width * 0.26, height * 0.43, width * 0.51, height * 0.57);
-    context.quadraticCurveTo(width * 0.77, height * 0.68, width, height * 0.51);
+    context.moveTo(0, hillSurfaceY(0));
+    for (let point = 1; point <= 64; point++) {
+        const x = width * point / 64;
+        context.lineTo(x, hillSurfaceY(x));
+    }
     context.lineTo(width, height);
     context.lineTo(0, height);
     context.fill();
 
     context.fillStyle = '#579b70';
     context.beginPath();
-    context.moveTo(0, height * 0.72);
-    context.quadraticCurveTo(width * 0.25, height * 0.6, width * 0.48, height * 0.72);
-    context.quadraticCurveTo(width * 0.75, height * 0.83, width, height * 0.67);
+    context.moveTo(0, height * 0.62);
+    context.quadraticCurveTo(width * 0.25, height * 0.5, width * 0.48, height * 0.62);
+    context.quadraticCurveTo(width * 0.75, height * 0.73, width, height * 0.57);
     context.lineTo(width, height);
     context.lineTo(0, height);
     context.fill();
@@ -203,7 +211,7 @@ function drawTrashCan() {
 }
 
 function drawDog() {
-    const dogY = height * 0.3 + (dogState === 'walk' ? Math.sin(elapsedSeconds * 11) * 3 : 7);
+    const dogY = hillSurfaceY(dogX) - 42 + (dogState === 'walk' ? Math.sin(elapsedSeconds * 11) * 3 : 7);
     const legSwing = dogState === 'walk' ? Math.sin(elapsedSeconds * 11) * 5 : 0;
     context.save();
     context.translate(dogX, dogY);
@@ -311,28 +319,62 @@ function drawBag() {
     context.ellipse(0, 10, bagWidth * 0.46, 7, 0, 0, Math.PI * 2);
     context.fill();
 
-    context.fillStyle = '#f5f0d9';
-    context.strokeStyle = '#54816b';
-    context.lineWidth = 3;
+    context.strokeStyle = '#252a28';
+    context.lineWidth = Math.max(4, bagWidth * 0.07);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
     context.beginPath();
-    context.moveTo(-bagWidth * 0.48, -33);
-    context.quadraticCurveTo(-bagWidth * 0.53, -42, -bagWidth * 0.35, -39);
-    context.quadraticCurveTo(0, -35, bagWidth * 0.35, -39);
-    context.quadraticCurveTo(bagWidth * 0.53, -42, bagWidth * 0.48, -33);
-    context.lineTo(bagWidth * 0.36, 0);
-    context.quadraticCurveTo(0, 7, -bagWidth * 0.36, 0);
+    context.moveTo(-bagWidth * 0.35, -34);
+    context.quadraticCurveTo(-bagWidth * 0.49, -55, -bagWidth * 0.31, -59);
+    context.quadraticCurveTo(-bagWidth * 0.18, -57, -bagWidth * 0.22, -37);
+    context.moveTo(bagWidth * 0.35, -34);
+    context.quadraticCurveTo(bagWidth * 0.49, -55, bagWidth * 0.31, -59);
+    context.quadraticCurveTo(bagWidth * 0.18, -57, bagWidth * 0.22, -37);
+    context.stroke();
+
+    const plastic = context.createLinearGradient(0, -40, 0, 8);
+    plastic.addColorStop(0, '#343937');
+    plastic.addColorStop(0.45, '#202523');
+    plastic.addColorStop(1, '#121615');
+    context.fillStyle = plastic;
+    context.strokeStyle = '#111513';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(-bagWidth * 0.44, -33);
+    context.lineTo(-bagWidth * 0.37, -5);
+    context.quadraticCurveTo(-bagWidth * 0.31, 5, -bagWidth * 0.12, 4);
+    context.lineTo(0, 1);
+    context.lineTo(bagWidth * 0.12, 4);
+    context.quadraticCurveTo(bagWidth * 0.31, 5, bagWidth * 0.37, -5);
+    context.lineTo(bagWidth * 0.44, -33);
+    context.quadraticCurveTo(bagWidth * 0.46, -39, bagWidth * 0.34, -36);
+    context.lineTo(bagWidth * 0.16, -32);
+    context.lineTo(0, -36);
+    context.lineTo(-bagWidth * 0.15, -32);
+    context.lineTo(-bagWidth * 0.34, -36);
     context.closePath();
     context.fill();
     context.stroke();
-    context.fillStyle = '#668b73';
+
+    context.strokeStyle = 'rgba(190, 201, 193, 0.26)';
+    context.lineWidth = 1.5;
     context.beginPath();
-    context.ellipse(0, -34, bagWidth * 0.4, 5, 0, Math.PI, Math.PI * 2);
+    context.moveTo(-bagWidth * 0.27, -28);
+    context.quadraticCurveTo(-bagWidth * 0.18, -16, -bagWidth * 0.24, -6);
+    context.moveTo(bagWidth * 0.26, -28);
+    context.quadraticCurveTo(bagWidth * 0.17, -16, bagWidth * 0.22, -6);
+    context.moveTo(-bagWidth * 0.08, -29);
+    context.quadraticCurveTo(-bagWidth * 0.02, -17, -bagWidth * 0.08, -9);
+    context.stroke();
+
+    context.fillStyle = '#090c0b';
+    context.beginPath();
+    context.ellipse(0, -34, bagWidth * 0.4, 4.5, 0, 0, Math.PI * 2);
     context.fill();
-    context.strokeStyle = '#54816b';
-    context.lineWidth = 2;
+    context.strokeStyle = '#515855';
+    context.lineWidth = 1.5;
     context.beginPath();
-    context.moveTo(-bagWidth * 0.23, -5);
-    context.quadraticCurveTo(0, -12, bagWidth * 0.22, -4);
+    context.ellipse(0, -34, bagWidth * 0.4, 4.5, 0, Math.PI, Math.PI * 2);
     context.stroke();
     context.restore();
     return { y: bagY - 31, width: bagWidth * 0.78 };
@@ -348,20 +390,31 @@ function drawTossedBag() {
     context.save();
     context.translate(x, y);
     context.rotate(progress * Math.PI * 2);
-    context.fillStyle = '#f5f0d9';
-    context.strokeStyle = '#54816b';
+    context.fillStyle = '#202523';
+    context.strokeStyle = '#59615d';
     context.lineWidth = 2;
     context.beginPath();
-    context.moveTo(-14, -11);
-    context.quadraticCurveTo(0, -17, 14, -11);
-    context.lineTo(11, 11);
-    context.quadraticCurveTo(0, 16, -11, 11);
+    context.moveTo(-13, -7);
+    context.lineTo(-10, 10);
+    context.quadraticCurveTo(0, 15, 10, 10);
+    context.lineTo(13, -7);
+    context.lineTo(7, -10);
+    context.lineTo(0, -7);
+    context.lineTo(-7, -10);
     context.closePath();
     context.fill();
     context.stroke();
-    context.fillStyle = '#bd624a';
+    context.strokeStyle = '#303634';
+    context.lineWidth = 2.5;
     context.beginPath();
-    context.arc(0, -13, 3, 0, Math.PI * 2);
+    context.moveTo(-7, -8);
+    context.quadraticCurveTo(-11, -16, -5, -17);
+    context.moveTo(7, -8);
+    context.quadraticCurveTo(11, -16, 5, -17);
+    context.stroke();
+    context.fillStyle = '#101412';
+    context.beginPath();
+    context.arc(0, -9, 3, 0, Math.PI * 2);
     context.fill();
     context.restore();
 }
@@ -472,6 +525,7 @@ function update(delta) {
             burstParticles(poop.x, bag.y, ['#f4d276', '#fff4cf', '#75a87d', '#dd8d68']);
             score += 1;
             bagCount += 1;
+            if (bagCount >= BAG_CAPACITY) poopsToDrop = 0;
             scoreElement.textContent = score;
             updateBagStatus();
         } else if (poop.y - poop.size > height) {
