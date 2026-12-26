@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#24151a">
+    <title>Moonlit Relics</title>
+    <link rel="stylesheet" href="style.css?v=3">
+    <script defer src="game.js?v=3"></script>
+</head>
+<body>
+    <main class="game-shell">
+        <header class="game-header">
+            <a class="home-link" href="../index.html">&larr; Portfolio</a>
+            <div class="title-block">
+                <p class="eyebrow">A midnight sorting game</p>
+                <h1>Moonlit Relics</h1>
+            </div>
+            <div class="score" aria-live="polite"><span>Items sorted</span><strong id="score">0</strong></div>
+        </header>
+
+        <section class="sorting-desk" aria-label="Sorting categories">
+            <p class="section-label">Active sorting boxes</p>
+            <div class="category-boxes" id="categoryBoxes"></div>
+        </section>
+
+        <section class="room" aria-label="Count's cluttered study">
+            <img class="room-art" src="vampire_background.png" alt="A vampire's candlelit study, filled with books, curiosities, and five empty velvet-lined slots">
+            <div class="findings" id="findings" aria-label="Things to find"></div>
+            <div class="buffer" id="buffer" aria-label="Five-item buffer"></div>
+            <div class="buffer-popup" id="bufferPopup" aria-hidden="true" hidden></div>
+            <div class="win-message" id="winMessage" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+                <p class="eyebrow" id="resultEyebrow">A job well done</p>
+                <h2 id="resultTitle">Study sorted!</h2>
+                <p id="resultText">Every last curiosity is back in its place.</p>
+                <button id="restartButton" type="button">Play again</button>
+            </div>
+        </section>
+
+        <footer class="game-footer">
+            <p id="gameStatus" role="status" aria-live="polite">Sort all <span id="totalItems">47</span> items to win. Finds without an open box wait in the buffer.</p>
+            <span>Matching finds sort automatically.</span>
+        </footer>
+    </main>
+</body>
+</html>

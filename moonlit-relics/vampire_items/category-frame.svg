@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 100" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1">
+    <stop stop-color="#e8c47f"/>
+    <stop offset=".22" stop-color="#81532e"/>
+    <stop offset=".5" stop-color="#d8aa69"/>
+    <stop offset=".76" stop-color="#704627"/>
+    <stop offset="1" stop-color="#edc77e"/>
+  </linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#39251a"/>
+    <stop offset=".5" stop-color="#1e1512"/>
+    <stop offset="1" stop-color="#332016"/>
+  </linearGradient>
+</defs>
+<path d="M34 2h372q11 0 17 9l39 30q6 5 6 13v-8q0 8-6 13l-39 30q-6 9-17 9H34q-11 0-17-9L-22 59q-6-5-6-13v8q0-8 6-13L17 11q6-9 17-9z" fill="#17100d" transform="translate(28 0)"/>
+<path d="M34 4h372q9 0 14 8l13 19q5 6 5 11v12q0 5-5 11l-13 19q-5 8-14 8H34q-9 0-14-8L7 65q-5-6-5-11V42q0-5 5-11l13-19q5-8 14-8z" fill="url(#wood)" stroke="url(#gold)" stroke-width="5"/>
+<path d="M39 12h362q7 0 11 6l10 15q4 5 4 9v16q0 4-4 9l-10 15q-4 6-11 6H39q-7 0-11-6L18 67q-4-5-4-9V42q0-4 4-9l10-15q4-6 11-6z" fill="none" stroke="#624427" stroke-width="2"/>
+<path d="M42 16h356q6 0 9 5l8 12q3 4 3 8v18q0 4-3 8l-8 12q-3 5-9 5H42q-6 0-9-5l-8-12q-3-4-3-8V41q0-4 3-8l8-12q3-5 9-5z" fill="none" stroke="#c39758" stroke-opacity=".76" stroke-width="1"/>
+</svg>
