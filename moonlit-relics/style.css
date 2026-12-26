@@ -127,7 +127,7 @@ h1 {
     gap: 20px;
     padding: 10px 22px;
     border: 0;
-    background: url('vampire_items/category-frame.svg') center / 100% 100% no-repeat;
+    background: url('vampire-items/category-frame.svg') center / 100% 100% no-repeat;
     color: #f4e7d2;
     text-align: center;
     filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
@@ -364,7 +364,6 @@ h1 {
     z-index: 2;
     width: calc(var(--art-size) * 1.5);
     height: calc(var(--art-size) * 1.5);
-    background: url('vampire_items/item-filigree.svg') center / contain no-repeat;
     opacity: 0.26;
 }
 
