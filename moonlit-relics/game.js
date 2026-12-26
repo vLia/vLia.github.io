@@ -31,42 +31,72 @@ const itemCatalog = [
     { id: 'ravens-feather', name: "Raven's feather", category: 'Familiars', image: 'vampire-items/familiars/ravens-feather.png' }
 ];
 
-const categories = ['Relics', 'Jewelry', 'Tomes & Curios', 'Botanicals', 'Familiars'];
-const BOX_CAPACITY = 3;
-const categoryBoxQueue = [];
-const categoryBoxCounts = categories.map((category) => ({
-    category,
-    count: Math.ceil(itemCatalog.filter((item) => item.category === category).length / BOX_CAPACITY)
-}));
-for (let index = categoryBoxCounts.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [categoryBoxCounts[index], categoryBoxCounts[randomIndex]] = [categoryBoxCounts[randomIndex], categoryBoxCounts[index]];
+const itemStories = {
+    'silver-mirror': 'It reflects every face in the room except its owner. At midnight, a second reflection appears and points toward a forgotten doorway.',
+    'moon-key': 'The key turns only beneath moonlight, opening a door absent by day. No one remembers what lies beyond, though fresh footprints lead back each morning.',
+    'obsidian-orb': 'A stormy eye drifts beneath its polished black glass. It shows the manor as it looked a hundred years ago, with one extra window burning red.',
+    'silver-bell': 'Its silent ring wakes one spirit each midnight. The spirit stays only long enough to whisper the name of someone who has not arrived yet.',
+    'thorned-chalice': 'A rose thorn winds around a cup that never empties. The dark wine inside tastes different to every guest, and remembers each one afterward.',
+    'haunted-pocket-watch': 'Its hands count backward whenever someone speaks the Count\'s name. When they reach twelve, the watch ticks once from inside its closed case.',
+    'bloodstone-brooch': 'The red stone warms whenever a storm gathers over the manor. Its first owner wore it through a night of thunder and never cast a shadow again.',
+    'mourning-locket': 'Inside is a portrait that changes whenever the moon is full. The painted figure grows older each month, though the locket itself is centuries old.',
+    'black-pearl': 'It was found in a coffin sealed beneath the shore. When held to the ear, the pearl carries the hush of waves from a shore no map records.',
+    'batwing-cameo': 'The tiny carved bat faces east just before sunrise. Its silver edge bears a message so small it can only be read by someone wearing mourning gloves.',
+    'crimson-tiara': 'Its dark jewels once crowned the queen of a vanished court. The jewels still glitter whenever someone nearby makes a promise they cannot keep.',
+    'garnet-ring': 'A faint heartbeat can be heard inside the garnet. It grows louder near the portrait gallery, then falls quiet when the Count enters.',
+    spellbook: 'Its newest chapter writes itself whenever the house falls silent. The final page is always blank until someone asks the book a question aloud.',
+    scroll: 'The ink reveals a different passage by candlelight. Each version describes a visitor arriving at the manor, though none remembers the journey.',
+    'midnight-atlas': 'Every map leads to the manor, no matter where it begins. A tiny silver mark moves across its pages whenever someone gets lost nearby.',
+    'spirit-hourglass': 'The pale sand rises whenever a ghost enters the room. Turn it over, and a quiet voice counts down from a number nobody can hear clearly.',
+    'crystal-skull': 'Moonlight passing through it casts the shadow of a living face. The shadow smiles a moment before its owner does.',
+    'silver-mask': 'It remembers every masquerade and every secret whispered there. Its lining is stitched with invitations addressed to people not yet born.',
+    'red-rose': 'This rose blooms only in rooms where someone is dreaming. Its velvet petals fold shut whenever the dreamer begins to wake.',
+    'moon-mushroom': 'Its silver cap glows brightest when a secret is nearby. Leave it beside a locked diary, and faint blue spores trace the hidden keyhole.',
+    'mandrake-root': 'It hums a lullaby that no sleeping person can hear. The tune is said to guide lost guests safely through the manor\'s moving corridors.',
+    wolfsbane: 'Its purple petals turn toward the sound of distant howling. The gardener planted it to keep something out, but never wrote down what.',
+    'ghost-orchid': 'The pale flower appears only in the corner of a mirror. Look directly at it and it vanishes, leaving the scent of rain on stone.',
+    'black-thorn': 'A single thorn points toward the nearest hidden passage. Its stem grew through the wall of a room that has been locked for generations.',
+    'ghost-cat': 'It leaves warm pawprints but never disturbs the dust. At night it curls beside an empty chair, purring at someone nobody else can see.',
+    'moon-bat': 'It sleeps by day and follows the moon through locked windows. Its tiny wings carry scraps of silver thread from a curtain no one owns.',
+    'raven-familiar': 'It knows the way home from places that do not exist. The raven returns with a new black feather whenever the manor changes its halls.',
+    'bone-spider': 'It spins a silver web wherever a lost memory was buried. In the morning, the web holds a tiny scene from someone\'s forgotten past.',
+    'phantom-moth': 'Its wings carry the scent of candles long since extinguished. It circles only portraits whose painted eyes have begun to move.',
+    'ravens-feather': 'It writes one word in the air before vanishing at dawn. The word is always the name of a room that has not been built yet.'
+};
+
+const ITEMS_PER_GAME = 5;
+
+function shuffle(items) {
+    const shuffled = [...items];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+    }
+    return shuffled;
 }
-const boxRounds = Math.max(...categoryBoxCounts.map((entry) => entry.count));
-for (let round = 0; round < boxRounds; round += 1) {
-    categoryBoxCounts.forEach((entry) => {
-        if (entry.count > round) categoryBoxQueue.push(entry.category);
-    });
-}
+
+const sessionItems = shuffle(itemCatalog).slice(0, ITEMS_PER_GAME);
 const roomElement = document.querySelector('.room');
-const categoryBoxesElement = document.getElementById('categoryBoxes');
 const findingsElement = document.getElementById('findings');
 const bufferElement = document.getElementById('buffer');
 const bufferPopup = document.getElementById('bufferPopup');
 const statusElement = document.getElementById('gameStatus');
-const scoreElement = document.getElementById('score');
 const totalItemsElement = document.getElementById('totalItems');
+const startScreen = document.getElementById('startScreen');
+const startButton = document.getElementById('startButton');
+const collectionList = document.getElementById('collectionList');
+const collectionCount = document.getElementById('collectionCount');
+const collectionEmpty = document.getElementById('collectionEmpty');
 const winMessage = document.getElementById('winMessage');
-const resultEyebrowElement = document.getElementById('resultEyebrow');
 const resultTitleElement = document.getElementById('resultTitle');
 const resultTextElement = document.getElementById('resultText');
 const restartButton = document.getElementById('restartButton');
-const buffer = Array(5).fill(null);
-const boxes = Array.from({ length: 3 }, () => ({ category: categoryBoxQueue.shift(), filled: 0 }));
+const buffer = Array(ITEMS_PER_GAME).fill(null);
+const collectedItems = [];
 let score = 0;
+let gameStarted = false;
 let gameEnded = false;
-let isResolvingBox = false;
-let stageItems = [...itemCatalog].sort(() => Math.random() - 0.5);
+let stageItems = shuffle(sessionItems);
 let scatteredPositions = [];
 let previousRoomWidth = 0;
 let previousRoomHeight = 0;
@@ -76,28 +106,11 @@ function getItem(itemId) {
     return itemCatalog.find((item) => item.id === itemId);
 }
 
-function getRemainingItemCount(category) {
-    const onBoard = stageItems.filter((item) => item?.category === category).length;
-    const buffered = buffer.filter((itemId) => itemId && getItem(itemId).category === category).length;
-    return onBoard + buffered;
-}
-
-function getBoxCapacity(box) {
-    return Math.min(BOX_CAPACITY, box.filled + getRemainingItemCount(box.category));
-}
-
-function nextAvailableCategory(previousCategory) {
-    const activeCategories = new Set(boxes.map((box) => box.category));
-    const nextIndex = categoryBoxQueue.findIndex((category) => category !== previousCategory && !activeCategories.has(category));
-    if (nextIndex === -1) return null;
-    return categoryBoxQueue.splice(nextIndex, 1)[0];
-}
-
-totalItemsElement.textContent = String(itemCatalog.length);
+totalItemsElement.textContent = String(sessionItems.length);
 
 function showBufferPopup(itemName, category) {
     clearTimeout(bufferPopupTimer);
-    bufferPopup.textContent = `Stored in buffer: ${itemName} (${category})`;
+    bufferPopup.textContent = `Collected: ${itemName} (${category})`;
     bufferPopup.hidden = false;
     bufferPopup.classList.remove('is-visible');
     void bufferPopup.offsetWidth;
@@ -159,20 +172,6 @@ function createScatteredPositions(width, height) {
     }));
 }
 
-function renderCategories() {
-    categoryBoxesElement.replaceChildren();
-
-    boxes.forEach((box, index) => {
-        const capacity = getBoxCapacity(box);
-        const boxElement = document.createElement('div');
-        boxElement.className = 'category-box';
-        boxElement.setAttribute('role', 'group');
-        boxElement.setAttribute('aria-label', `${box.category} box, ${box.filled} of ${capacity} items sorted`);
-        boxElement.innerHTML = `<span class="category-name">${box.category}</span><span class="category-progress"><span class="progress-dots" aria-hidden="true">${Array.from({ length: capacity }, (_, dot) => `<i class="${dot < box.filled ? 'filled' : ''}"></i>`).join('')}</span>${box.filled}/${capacity}</span>`;
-        categoryBoxesElement.append(boxElement);
-    });
-}
-
 function renderBuffer() {
     bufferElement.replaceChildren();
 
@@ -180,7 +179,7 @@ function renderBuffer() {
         const slot = document.createElement('div');
         slot.className = 'buffer-slot';
         slot.setAttribute('role', 'img');
-        slot.setAttribute('aria-label', itemId ? `Buffer slot ${index + 1}: ${getItem(itemId).name}, waiting for a matching box` : `Buffer slot ${index + 1}: empty`);
+        slot.setAttribute('aria-label', itemId ? `Collection slot ${index + 1}: ${getItem(itemId).name}` : `Collection slot ${index + 1}: empty`);
         if (itemId) {
             const image = document.createElement('img');
             image.src = getItem(itemId).image;
@@ -189,6 +188,27 @@ function renderBuffer() {
         }
         bufferElement.append(slot);
     });
+}
+
+function renderCollection() {
+    collectionList.replaceChildren();
+    collectedItems.forEach((item) => {
+        const entry = document.createElement('li');
+        entry.className = 'collection-entry';
+
+        const image = document.createElement('img');
+        image.src = item.image;
+        image.alt = item.name;
+
+        const story = document.createElement('div');
+        story.className = 'collection-story';
+        story.innerHTML = `<span class="collection-category">${item.category}</span><h3>${item.name}</h3><p>${itemStories[item.id]}</p>`;
+
+        entry.append(image, story);
+        collectionList.append(entry);
+    });
+    collectionCount.textContent = `${collectedItems.length}/${sessionItems.length}`;
+    collectionEmpty.hidden = collectedItems.length > 0;
 }
 
 function removeFromBuffer(index) {
@@ -220,7 +240,7 @@ function placeFindings() {
         }
 
         button.hidden = !item || !position;
-        button.disabled = gameEnded || isResolvingBox || !item || (buffer.every(Boolean) && !boxes.some((box) => box.category === item.category));
+        button.disabled = !gameStarted || gameEnded || !item;
         if (!item || !position) return;
 
         button.style.left = position.left;
@@ -237,89 +257,30 @@ function placeFindings() {
     });
 }
 
-function waitForBoxAnimation(element) {
-    return new Promise((resolve) => {
-        let finished = false;
-        const finish = () => {
-            if (finished) return;
-            finished = true;
-            clearTimeout(fallback);
-            resolve();
-        };
-        element.addEventListener('animationend', finish, { once: true });
-        const fallback = setTimeout(finish, 700);
-    });
-}
-
-async function completeBox(boxIndex, category) {
-    renderCategories();
-    const boxElement = categoryBoxesElement.children[boxIndex];
-    if (boxElement) {
-        boxElement.classList.add('is-completing');
-        await waitForBoxAnimation(boxElement);
-    }
-
-    boxes.splice(boxIndex, 1);
-    const nextCategory = nextAvailableCategory(category);
-    if (nextCategory) boxes.push({ category: nextCategory, filled: 0 });
-    renderCategories();
-}
-
-async function findItem(itemId, stageIndex) {
-    if (gameEnded || isResolvingBox) return;
+function findItem(itemId, stageIndex) {
+    if (!gameStarted || gameEnded) return;
 
     const item = getItem(itemId);
-    const boxIndex = boxes.findIndex((box) => box.category === item.category);
     const emptySlot = buffer.indexOf(null);
-    if (boxIndex === -1 && emptySlot === -1) {
-        statusElement.textContent = 'The buffer is full. Wait for a matching box to open.';
-        return;
-    }
+    if (emptySlot === -1) return;
 
     stageItems[stageIndex] = null;
-
-    if (boxIndex === -1) {
-        buffer[emptySlot] = itemId;
-        showBufferPopup(item.name, item.category);
-        statusElement.textContent = buffer.every(Boolean)
-            ? `${item.name} saved. The buffer is full. You lose!`
-            : `${item.name} has no open box yet, so it is waiting in the buffer.`;
-        if (buffer.every(Boolean)) {
-            gameEnded = true;
-            winMessage.classList.add('loss');
-            resultEyebrowElement.hidden = true;
-            resultTitleElement.textContent = 'Buffer full!';
-            resultTextElement.textContent = 'There is no room for another find. Start over and try a new sorting plan.';
-        }
-    } else {
-        const completedBox = sortIntoBox(itemId, boxIndex);
-        let bufferedCount = 0;
-        let boxReappeared = false;
-        if (completedBox) {
-            isResolvingBox = true;
-            placeFindings();
-            await completeBox(boxIndex, completedBox);
-            bufferedCount = await sortBufferedMatches();
-            boxReappeared = boxes.some((box) => box.category === completedBox);
-            isResolvingBox = false;
-        }
-        statusElement.textContent = completedBox
-            ? `${item.name} sorted. ${completedBox} box full.${boxReappeared ? ` Another ${completedBox} box appears.` : ''}${bufferedCount ? ` ${bufferedCount} buffered find${bufferedCount === 1 ? '' : 's'} sorted automatically.` : ''}`
-            : `${item.name} sorted automatically into ${item.category} (${boxes[boxIndex].filled}/${getBoxCapacity(boxes[boxIndex])}).`;
-    }
+    buffer[emptySlot] = itemId;
+    collectedItems.push(item);
+    score += 1;
+    showBufferPopup(item.name, item.category);
+    statusElement.textContent = `${item.name} collected.`;
 
     renderBuffer();
-    renderCategories();
+    renderCollection();
     placeFindings();
 
-    if (score === itemCatalog.length) {
+    if (score === sessionItems.length) {
         gameEnded = true;
         winMessage.classList.remove('loss');
-        resultEyebrowElement.hidden = false;
-        resultEyebrowElement.textContent = 'A job well done';
-        resultTitleElement.textContent = 'Study sorted!';
-        resultTextElement.textContent = 'Every last curiosity is back in its place.';
-        statusElement.textContent = 'Every item is sorted. You win!';
+        resultTitleElement.textContent = 'All five relics found!';
+        resultTextElement.textContent = 'Every hidden item and its story are safely in your journal.';
+        statusElement.textContent = 'All five items found. You win!';
     }
 
     if (gameEnded) {
@@ -329,49 +290,16 @@ async function findItem(itemId, stageIndex) {
     }
 }
 
-function sortIntoBox(itemId, boxIndex) {
-    const box = boxes[boxIndex];
-    box.filled += 1;
-    score += 1;
-    scoreElement.textContent = String(score);
+startButton.addEventListener('click', () => {
+    gameStarted = true;
+    startScreen.hidden = true;
+    statusElement.textContent = `Find all ${sessionItems.length} items hidden in the study.`;
+    placeFindings();
+});
 
-    if (box.filled >= getBoxCapacity(box)) {
-        return box.category;
-    }
-
-    return null;
-}
-
-async function sortBufferedMatches() {
-    let sortedCount = 0;
-    let advancedBox;
-
-    do {
-        advancedBox = false;
-        for (let index = 0; index < buffer.length; index += 1) {
-            if (!buffer[index]) continue;
-
-            const item = getItem(buffer[index]);
-            const boxIndex = boxes.findIndex((box) => box.category === item.category);
-            if (boxIndex === -1) continue;
-
-            const itemId = buffer[index];
-            removeFromBuffer(index);
-            sortedCount += 1;
-            const completedCategory = sortIntoBox(itemId, boxIndex);
-            if (completedCategory) {
-                await completeBox(boxIndex, completedCategory);
-                advancedBox = true;
-                break;
-            }
-        }
-    } while (advancedBox);
-
-    return sortedCount;
-}
-
-renderCategories();
 renderBuffer();
+renderCollection();
 placeFindings();
+startButton.focus();
 window.addEventListener('resize', placeFindings);
 restartButton.addEventListener('click', () => window.location.reload());

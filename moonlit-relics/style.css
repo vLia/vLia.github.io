@@ -221,6 +221,77 @@ h1 {
     pointer-events: none;
 }
 
+.start-screen {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    background: rgba(20, 11, 15, 0.78);
+}
+
+.start-screen[hidden] {
+    display: none;
+}
+
+.start-panel {
+    width: min(100%, 510px);
+    border: 1px solid rgba(220, 173, 117, 0.78);
+    padding: 24px 28px;
+    background: linear-gradient(145deg, rgba(49, 28, 31, 0.98), rgba(25, 17, 19, 0.98));
+    box-shadow: 0 0 0 4px rgba(27, 17, 18, 0.72), 0 18px 50px rgba(0, 0, 0, 0.65);
+    color: #f4e7d2;
+}
+
+.start-panel .eyebrow {
+    margin: 0 0 7px;
+}
+
+.start-panel h2,
+.journal-heading h2 {
+    margin: 0;
+    color: #fff0d7;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.05;
+}
+
+.start-panel > p:not(.eyebrow) {
+    margin: 12px 0;
+    color: #d8c3ad;
+    line-height: 1.5;
+}
+
+.start-panel ol {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 18px;
+    padding-left: 22px;
+    color: #e5d3ba;
+    line-height: 1.4;
+}
+
+.start-panel li::marker {
+    color: var(--gold);
+    font-family: 'Cinzel', Georgia, serif;
+}
+
+.start-panel button {
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    padding: 10px 16px;
+    background: var(--wine);
+    color: #fff0d7;
+    font: inherit;
+    cursor: pointer;
+}
+
+.start-panel button:hover {
+    background: #773848;
+}
+
 .win-message {
     position: absolute;
     z-index: 5;
@@ -421,6 +492,9 @@ h1 {
 }
 
 .buffer-slot img {
+    position: absolute;
+    inset: 0;
+    margin: auto;
     width: 75%;
     height: 75%;
     object-fit: contain;
@@ -445,6 +519,103 @@ h1 {
 .game-footer span {
     color: #aa9180;
     text-align: right;
+}
+
+.collection-journal {
+    width: min(100%, 900px);
+    margin: 28px auto 0;
+    border-top: 1px solid rgba(220, 173, 117, 0.45);
+}
+
+.journal-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 2px 14px;
+    border-bottom: 1px solid rgba(220, 173, 117, 0.28);
+}
+
+.journal-heading .eyebrow {
+    margin: 0 0 4px;
+}
+
+.journal-heading h2 {
+    font-size: 1.75rem;
+}
+
+.journal-count {
+    color: #e5c495;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.journal-empty {
+    margin: 0;
+    padding: 16px 2px;
+    color: #aa9180;
+    font-size: 0.9rem;
+}
+
+.journal-empty[hidden] {
+    display: none;
+}
+
+.collection-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.collection-entry {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    padding: 16px 2px;
+    border-bottom: 1px solid rgba(220, 173, 117, 0.22);
+    animation: appear 220ms ease-out both;
+}
+
+.collection-entry img {
+    display: block;
+    width: 82px;
+    height: 82px;
+    border: 1px solid rgba(220, 173, 117, 0.44);
+    padding: 6px;
+    background: radial-gradient(circle, rgba(119, 38, 49, 0.42), rgba(29, 18, 21, 0.94) 72%);
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.58));
+    object-fit: contain;
+}
+
+.collection-story {
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.collection-category {
+    color: var(--gold);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.collection-story h3 {
+    margin: 3px 0 5px;
+    color: #f1dfc5;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.collection-story p {
+    margin: 0;
+    color: #c7b6a2;
+    font-size: 0.88rem;
+    line-height: 1.5;
 }
 
 @keyframes appear {
@@ -526,6 +697,42 @@ h1 {
 
     .game-footer span {
         text-align: left;
+    }
+
+    .start-screen {
+        padding: 14px;
+    }
+
+    .start-panel {
+        padding: 18px;
+    }
+
+    .start-panel h2 {
+        font-size: 1.7rem;
+    }
+
+    .collection-journal {
+        margin-top: 20px;
+    }
+
+    .collection-entry {
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 12px;
+        padding: 13px 2px;
+    }
+
+    .collection-entry img {
+        width: 64px;
+        height: 64px;
+        padding: 4px;
+    }
+
+    .collection-story h3 {
+        font-size: 1.2rem;
+    }
+
+    .collection-story p {
+        font-size: 0.8rem;
     }
 }
 
